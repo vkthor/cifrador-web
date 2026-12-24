@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- En pruebas: que no salga en los buscadores. Se quita al publicarla de verdad. -->
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Escribe cifra de vihuela en texto y saca la partitura en PDF." data-en-content="Write vihuela tablature as text and get the score as a PDF." />
+    <title>Cifrador</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-D0pzB9az.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DSB3G7_X.css">
+  </head>
+  <body data-view="text">
+    <header>
+      <h1>Cifrador</h1>
+      <button type="button" id="menu-toggle" aria-expanded="false" data-en="Menu">Menú</button>
+      <div id="files" role="group" aria-label="Pieza" data-en-aria-label="Piece">
+        <button type="button" id="new" data-en="New">Nueva</button>
+        <button type="button" id="open" data-en="Open…">Abrir…</button>
+        <button type="button" id="save" title="Descarga la pieza como archivo .cifra" data-en-title="Download the piece as a .cifra file" data-en="Download">Descargar</button>
+        <button type="button" id="pdf" title="Descarga la partitura, lista para imprimir" data-en-title="Download the score, ready to print">PDF</button>
+        <button type="button" id="share" title="Copia un enlace que lleva la pieza dentro" data-en-title="Copy a link with the piece inside" data-en="Copy link">Copiar enlace</button>
+        <input type="file" id="file" hidden />
+      </div>
+      <label><span data-en="Examples">Ejemplos</span> <select id="examples"><option value="" disabled hidden data-en="Choose one…">Elige uno…</option></select></label>
+      <button type="button" id="guide-open" aria-pressed="false" aria-controls="guide" data-en="Guide">Guía</button>
+      <button type="button" id="text-toggle" aria-pressed="false" title="Deja sólo la partitura" data-en-title="Leave only the score" data-en="Hide code">Esconder código</button>
+      <div id="views" role="group" aria-label="Qué se ve" data-en-aria-label="View">
+        <button type="button" data-view="text" aria-pressed="true" data-en="Code">Código</button>
+        <button type="button" data-view="score" aria-pressed="false" data-en="Score">Partitura</button>
+      </div>
+      <div id="sizes" role="group" aria-label="Tamaño de la música" data-en-aria-label="Size of the music">
+        <button type="button" id="smaller" aria-label="Más pequeña" data-en-aria-label="Smaller" data-en="A−">A−</button>
+        <button type="button" id="bigger" aria-label="Más grande" data-en-aria-label="Bigger" data-en="A+">A+</button>
+      </div>
+    </header>
+    <div id="work">
+      <main>
+        <section id="text-pane" aria-label="Código" data-en-aria-label="Code"></section>
+        <div
+          id="divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Reparto entre código y partitura" data-en-aria-label="Split between code and score"
+          aria-valuemin="20"
+          aria-valuemax="80"
+          tabindex="0"
+        ></div>
+        <section id="score-pane" aria-label="Partitura" data-en-aria-label="Score" tabindex="0"><div id="score"></div></section>
+        <section id="pad" aria-label="Botones para escribir" data-en-aria-label="Buttons for writing"></section>
+      </main>
+      <aside id="guide" aria-labelledby="guide-title" tabindex="-1" hidden>
+        <header>
+          <h2 id="guide-title" data-en="How to write">Cómo se escribe</h2>
+          <button type="button" id="guide-close" data-en="Close">Cerrar</button>
+        </header>
+        <div></div>
+      </aside>
+    </div>
+    <footer>
+      <p id="notice" role="alert"></p>
+      <p id="kept" role="alert"></p>
+      <p><span id="status" role="status"></span><button type="button" id="downloaded" title="Descarga la pieza como archivo .cifra" data-en-title="Download the piece as a .cifra file"></button><button type="button" id="position" title="Las propiedades del compás" data-en-title="Properties of this bar"></button><button type="button" id="about-open" data-en="About">Acerca de</button><span id="languages" role="group" aria-label="Idioma" data-en-aria-label="Language"><button type="button" data-lang="es" lang="es" title="Español">ES</button> / <button type="button" data-lang="en" lang="en" title="English">EN</button></span></p>
+      <ul id="messages" aria-label="Errores y avisos" data-en-aria-label="Errors and warnings"></ul>
+    </footer>
+    <dialog id="new-piece" aria-labelledby="new-title">
+      <form method="dialog">
+        <h2 id="new-title" data-en="New piece">Pieza nueva</h2>
+        <label><span data-en="Title">Título</span> <input name="title" autocomplete="off" /></label>
+        <label><span data-en="Composer">Autor</span> <input name="composer" autocomplete="off" /></label>
+        <label><span data-en="Instrument">Instrumento</span> <select name="instrument"></select></label>
+        <label>
+          <span data-en="Time signature">Compás</span>
+          <select name="meter">
+            <option value="" data-en="No sign">Sin signo</option>
+            <option value="C">C</option>
+            <option value="C/" data-en="¢ (cut)">¢ (partido)</option>
+            <option value="3">3</option>
+          </select>
+        </label>
+        <details>
+          <summary data-en="More options">Más opciones</summary>
+          <label><span data-en="Source">Fuente</span> <input name="source" autocomplete="off" placeholder="Libro y folio" data-en-placeholder="Book and folio" /></label>
+          <label><span data-en="Transcribed by">Transcripción</span> <input name="editor" autocomplete="off" placeholder="Quién la hace" data-en-placeholder="Who made it" /></label>
+          <label>
+            <span data-en="First course">La prima</span>
+            <select name="firstCourse">
+              <option value="bottom" data-en="Bottom line">Abajo</option>
+              <option value="top" data-en="Top line">Arriba</option>
+            </select>
+          </label>
+          <label>
+            <span data-en="Bar numbers">Números de compás</span>
+            <select name="barNumbers">
+              <option value="none" data-en="None">Ninguno</option>
+              <option value="systems" data-en="One per system">Uno por sistema</option>
+              <option value="all" data-en="In every bar">En cada compás</option>
+            </select>
+          </label>
+          <label>
+            <span data-en="Paper">Papel</span>
+            <select name="paper">
+              <option value="a4">A4</option>
+              <option value="letter" data-en="Letter">Carta</option>
+              <option value="3/2" data-en="Tablet, 3/2">Tablet, 3/2</option>
+              <option value="4/3" data-en="Tablet, 4/3">Tablet, 4/3</option>
+              <option value="16/10" data-en="Tablet, 16/10">Tablet, 16/10</option>
+              <option value="16/9" data-en="Tablet, 16/9">Tablet, 16/9</option>
+            </select>
+          </label>
+          <label>
+            <span data-en="Page">Página</span>
+            <select name="orientation">
+              <option value="portrait" data-en="Portrait">Vertical</option>
+              <option value="landscape" data-en="Landscape">Horizontal</option>
+            </select>
+          </label>
+        </details>
+        <p data-en="You only need to choose the instrument. You can fill in the rest now or later, in the first lines of the piece.">Sólo hace falta elegir el instrumento. Lo demás puedes rellenarlo ahora o más tarde, en las primeras líneas de la pieza.</p>
+        <div class="buttons">
+          <button type="button" id="new-cancel" data-en="Cancel">Cancelar</button>
+          <button type="submit" class="primary" data-en="Create">Crear</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <h2 id="about-title">Cifrador</h2>
+      <p data-en="Vihuela tablature written as text, and the score as a PDF. A test version.">Cifra de vihuela escrita en texto, y la partitura en PDF. En pruebas.</p>
+      <p>© 2026 Víctor Cruz. <span data-en="Version">Versión</span> <span id="version"></span>.</p>
+      <p data-en="Your pieces are not sent to any server: the automatic copy stays in this browser, and if you clear its data, it is lost. To keep them, use “Download”.">
+        Tus piezas no se envían a ningún servidor: la copia automática se queda en este navegador, y
+        si borras sus datos, se pierde. Para conservarlas, usa «Descargar».
+      </p>
+      <p>
+        <span data-en="The typeface is Aileron, by Sora Sagano, dedicated to the public domain (CC0). The editor is CodeMirror (MIT).">La letra es Aileron, de Sora Sagano, cedida al dominio público (CC0). El editor es
+        CodeMirror (MIT).</span>
+        <a href="./licencias.txt" target="_blank" data-en="Third-party licences">Licencias de terceros</a>.
+      </p>
+      <form method="dialog"><button data-en="Close">Cerrar</button></form>
+    </dialog>
+  </body>
+</html>
